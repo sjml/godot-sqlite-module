@@ -21,6 +21,19 @@ if env.get("sqlite_math_functions", False):
 if env.get("sqlite_rtree", False):
     env_sqlite.Append(CPPDEFINES=["SQLITE_ENABLE_RTREE"])
 
+# don't dare impugn the integrity of the SQLite amalgamation
+env_sqlite.Append(CFLAGS=["-w"])
+
+# using CCFLAGS instead of CXXFLAGS because it gets appended later
+#   in the command, so won't get overridden if someone else tries
+#   to add "-Wextra"
+# maybe this is a little hacky? open to other methods...
+env_sqlite.Append(CCFLAGS=[
+    "-Wno-sign-compare",
+    "-Wno-missing-field-initializers",
+    "-Wno-unused-variable",
+])
+
 sources = [
     "register_types.cpp",
     "upstream/src/gdsqlite.cpp",
